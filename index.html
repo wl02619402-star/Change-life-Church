@@ -175,7 +175,7 @@
 
         /* 📱 手機版後台（螢幕寬度 700px 以下）：一筆借用一張卡片，不用左右滑表格；電腦寬度維持表格。
            由 loadAdminData() 依 isPhoneAdmin() 決定畫哪一種（同一時間只畫一種，避免分配勾選框的 id 重複）。 */
-        .stat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+        .stat-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
         .stat-tiles .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px 4px; text-align: center; }
         .stat-tiles .tile b { display: block; font-size: 22px; line-height: 1.2; color: var(--ink); }
         .stat-tiles .tile span { font-size: 12.5px; color: var(--ink-2); }
@@ -204,6 +204,33 @@
         .bk-returned { font-size: 13.5px; }
         .ret-day { display: flex; justify-content: space-between; margin: 14px 2px 2px; padding: 6px 10px; background: var(--pine-ink); color: var(--on-solid); border-radius: var(--r-md); font-weight: bold; font-size: 15px; }
         .ret-day span:last-child { font-weight: normal; font-size: 13.5px; }
+
+        /* 第五十九輪：後台工具列、週次切換、只列有借的設備、借用單直接加其他設備 */
+        .tool-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+        .tool-row button { min-height: 46px; padding: 6px 2px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: 13.5px; font-weight: bold; font-family: inherit; line-height: 1.25; cursor: pointer; }
+        .tool-row button.on { background: var(--pine-bg); border-color: var(--pine-line); color: var(--pine-ink); }
+        .week-nav { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px; margin-bottom: 12px; }
+        .wk-main { display: flex; align-items: center; gap: 8px; }
+        .wk-arrow { flex: none; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: 26px; line-height: 1; font-family: inherit; cursor: pointer; }
+        .wk-arrow:disabled { opacity: 0.35; cursor: default; }
+        .wk-label { flex: 1; min-width: 0; text-align: center; }
+        .wk-label .wk-tag { display: block; font-size: 13.5px; font-weight: bold; color: var(--pine-ink); }
+        .wk-label .wk-range { display: block; font-size: 17px; font-weight: bold; line-height: 1.35; color: var(--ink); }
+        .wk-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+        .wk-quick button { min-height: 40px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink-2); font-size: 14.5px; font-family: inherit; cursor: pointer; }
+        .wk-quick button.on { background: var(--pine-ink); border-color: var(--pine-ink); color: var(--on-solid); font-weight: bold; }
+        .bk-equip-none { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; color: var(--ink-3); font-size: 13.5px; }
+        .sr-ret { color: var(--ink-2); font-size: 14px; }
+        .xi-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+        .xi-chip { min-height: 40px; padding: 6px 12px; border: 1.5px dashed var(--pine-line); border-radius: 999px; background: var(--surface); color: var(--pine-ink); font-size: 14.5px; font-weight: bold; font-family: inherit; cursor: pointer; }
+        .xi-chip.other { border-color: var(--line-strong); color: var(--ink-2); }
+        .xi-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .xi-row input[type="text"] { flex: 1; width: auto; min-width: 0; }
+        .xi-qty { flex: none; display: flex; align-items: center; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+        .xi-qty button { width: 40px; height: 44px; border: none; background: none; color: var(--pine-ink); font-size: 20px; font-family: inherit; cursor: pointer; }
+        .xi-qty b { min-width: 26px; text-align: center; font-size: 16px; color: var(--ink); }
+        .xi-del { flex: none; width: 40px; height: 44px; border: none; border-radius: var(--r-md); background: var(--surface-2); color: var(--ink-3); font-size: 16px; cursor: pointer; }
+        .tool-row button:focus-visible, .wk-arrow:focus-visible, .wk-quick button:focus-visible, .xi-chip:focus-visible, .xi-qty button:focus-visible, .xi-del:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
 
         /* 📦 登記備註設備 */
         .btn-extra { display: inline-block; margin-top: 6px; background: var(--surface); color: var(--amber-ink); border: 1.5px dashed var(--amber); border-radius: var(--r-sm); padding: 4px 10px; font-size: 13.5px; font-weight: bold; cursor: pointer; }
@@ -731,11 +758,11 @@
             <!-- 第三十三輪（使用者反映排列容易混淆後調整）：跟借用表單一致，改成「借用日期＋借用時間」
                  一組、「歸還日期＋歸還時間」一組。 -->
             <div style="display: flex; gap: 10px;">
-                <div class="form-group" style="flex: 1; min-width: 0;"><label>借用日期</label><button type="button" class="date-pick empty" id="editDate" value="" onclick="openCalendar('editDate')" onchange="syncEditReturnDueDate(); refreshEditAvailability()">請選擇日期</button></div>
+                <div class="form-group" style="flex: 1; min-width: 0;"><label>借用日期</label><button type="button" class="date-pick empty" id="editDate" value="" onclick="openCalendar('editDate')" onchange="syncEditReturnDueDate(); syncEndTimeOptions('editStart', 'editEnd'); refreshEditAvailability()">請選擇日期</button></div>
                 <div class="form-group" style="flex: 1; min-width: 0;"><label>借用時間</label><select id="editStart" onchange="syncEndTimeOptions('editStart', 'editEnd'); refreshEditAvailability()"></select></div>
             </div>
             <div style="display: flex; gap: 10px;">
-                <div class="form-group" style="flex: 1; min-width: 0;"><label>歸還日期</label><button type="button" class="date-pick empty" id="editReturnDueDate" value="" data-min-from="editDate" onclick="openCalendar('editReturnDueDate')">請選擇日期</button></div>
+                <div class="form-group" style="flex: 1; min-width: 0;"><label>歸還日期</label><button type="button" class="date-pick empty" id="editReturnDueDate" value="" data-min-from="editDate" onclick="openCalendar('editReturnDueDate')" onchange="syncEndTimeOptions('editStart', 'editEnd'); refreshEditAvailability()">請選擇日期</button></div>
                 <div class="form-group" style="flex: 1; min-width: 0;"><label>歸還時間</label><select id="editEnd" onchange="refreshEditAvailability()"></select></div>
             </div>
             <div class="form-group"><label>場地</label>
@@ -819,7 +846,7 @@
                      「歸還日期＋歸還時間」一組，兩組各自並排，操作邏輯跟畫面順序一致。 -->
                 <div style="display: flex; gap: 10px;">
                     <div class="form-group" style="flex: 1; min-width: 0;"><label>借用日期</label>
-                        <button type="button" class="date-pick empty" id="borrowDate" value="" onclick="openCalendar('borrowDate')" onchange="refreshAvailability(); syncReturnDueDate();">請選擇日期</button>
+                        <button type="button" class="date-pick empty" id="borrowDate" value="" onclick="openCalendar('borrowDate')" onchange="syncReturnDueDate(); syncEndTimeOptions('startTime', 'endTime'); refreshAvailability();">請選擇日期</button>
                     </div>
                     <div class="form-group" style="flex: 1; min-width: 0;"><label>借用時間</label>
                         <select id="startTime" onchange="syncEndTimeOptions('startTime', 'endTime'); refreshAvailability()"></select>
@@ -829,7 +856,7 @@
                      選好借用日期會自動帶入同一天，需要跨日歸還時再自己改成之後的日期（syncReturnDueDate()）。 -->
                 <div style="display: flex; gap: 10px;">
                     <div class="form-group" style="flex: 1; min-width: 0;"><label>歸還日期</label>
-                        <button type="button" class="date-pick empty" id="returnDueDate" value="" data-min-from="borrowDate" onclick="openCalendar('returnDueDate')">請選擇日期</button>
+                        <button type="button" class="date-pick empty" id="returnDueDate" value="" data-min-from="borrowDate" onclick="openCalendar('returnDueDate')" onchange="syncEndTimeOptions('startTime', 'endTime'); refreshAvailability()">請選擇日期</button>
                     </div>
                     <div class="form-group" style="flex: 1; min-width: 0;"><label>歸還時間</label>
                         <select id="endTime" onchange="refreshAvailability()"></select>
@@ -906,10 +933,13 @@
             </div>
 
             <div class="form-card">
-                <div class="form-card-title">📝 其他需求／備註 <span style="font-weight:normal; color:var(--ink-3); font-size:13.5px;">（選填）</span></div>
-                <div class="form-card-sub" style="color:var(--ink-2); line-height:1.6;">除了上面的喇叭、譜架、鋼琴，還需要<b>其他設備</b>，或有想提醒管理員的事，請寫在這裡。</div>
-                <div class="form-group">
-                    <textarea id="notes" rows="3" placeholder="例如：延長線 2 條、麥克風架 1 支"></textarea>
+                <div class="form-card-title">📦 其他設備／備註 <span style="font-weight:normal; color:var(--ink-3); font-size:13.5px;">（選填）</span></div>
+                <div class="form-card-sub" style="color:var(--ink-2); line-height:1.6;">喇叭、譜架、鋼琴以外要借的設備，點一下加進來、再調數量。這裡加好就不用再到後台「登記備註設備」。</div>
+                <div class="xi-chips" id="xiChips"></div>
+                <div id="xiRows"></div>
+                <div class="form-group" style="margin-top:12px;">
+                    <label>備註 <span style="font-weight:normal; color:var(--ink-3); font-size:13.5px;">（想提醒管理員的事）</span></label>
+                    <textarea id="notes" rows="3" placeholder="例如：會提早 15 分鐘來領"></textarea>
                 </div>
             </div>
 
@@ -984,40 +1014,41 @@
             <div id="adminSearchResult"></div>
         </div>
 
-        <button class="btn-submit" style="margin-bottom:12px;" onclick="showSection('borrowSection')">📦 新增借用（幫小組登記）</button>
-        <button class="btn-back" id="btnSignSheet" style="margin:0 0 10px; background-color:var(--pine-ink);" onclick="openSignSheet()">📋 列印簽收表（給領取的人簽名）</button>
-        <div style="display: flex; justify-content: space-between; gap: 10px; margin-bottom: 15px;">
-            <button class="btn-back" id="btnExportExcel" style="flex:2; margin:0; background-color:var(--pine-ink);" onclick="exportExcel()">📊 匯出 Excel（簽到簿）</button>
-            <button class="btn-back" style="flex:1; margin:0;" onclick="loadAdminData()">🔄 重新整理</button>
+        <button class="btn-submit" style="margin-bottom:10px;" onclick="showSection('borrowSection')">📦 新增借用（幫小組登記）</button>
+        <!-- 第五十九輪：簽收表、Excel、教學影片、重新整理收成一排小按鈕，讓清單往上移 -->
+        <div class="tool-row">
+            <button type="button" id="btnSignSheet" onclick="openSignSheet()">📋 簽收表</button>
+            <button type="button" id="btnExportExcel" onclick="exportExcel()">📊 Excel</button>
+            <button type="button" id="btnTutorial" onclick="toggleTutorial()">🔊 教學影片</button>
+            <button type="button" onclick="loadAdminData()">🔄 重新整理</button>
         </div>
-        <!-- 🔊 第四十二輪（用戶要求）：喇叭教學影片，按「複製給會友」就能直接貼到 LINE -->
-        <div class="tutorial-box">
+        <!-- 🔊 第四十二輪（用戶要求）：喇叭教學影片，按「複製給會友」就能直接貼到 LINE（第五十九輪起點「教學影片」才展開） -->
+        <div class="tutorial-box" id="tutorialBox" style="display:none;">
             <div class="tt-text">🔊 <b>MA303 喇叭教學影片</b><small>借喇叭的小組，把影片連結傳給他們看</small></div>
             <div class="tt-btns">
                 <button type="button" class="tt-copy" id="btnCopyTutorial" onclick="copyTutorial()">📋 複製給會友</button>
                 <a class="tt-open" href="https://drive.google.com/file/d/1oHQoinOaArzRL0UxMvJP6zYvX3sx_S7h/view" target="_blank" rel="noopener">▶️ 看影片</a>
             </div>
         </div>
-        <div class="form-group" style="background: var(--surface-2); padding: 15px; border-radius: var(--r-md);">
-            <label style="color: var(--pine);">📅 資料篩選</label>
-            <!-- 第三十三輪：開放 11 月後多一個「11 月」整月篩選；12 月維持原本的四週篩選 -->
-            <select id="adminWeekFilter" onchange="loadAdminData()">
-                <option value="">所有紀錄</option>
-                <option value="n1">11 月第一週 (11/1 - 11/7)</option>
-                <option value="n2">11 月第二週 (11/8 - 11/14)</option>
-                <option value="n3">11 月第三週 (11/15 - 11/21)</option>
-                <option value="n4">11 月第四週 (11/22 以後)</option>
-                <option value="1">12 月第一週 (12/1 - 12/7)</option>
-                <option value="2">12 月第二週 (12/8 - 12/14)</option>
-                <option value="3">12 月第三週 (12/15 - 12/21)</option>
-                <option value="4">12 月第四週 (12/22 以後)</option>
-            </select>
+        <!-- 📅 第五十九輪：週次改成「‹ 本週 ›」切換，日期寫清楚哪天到哪天；預設看本週 -->
+        <div class="week-nav">
+            <div class="wk-main">
+                <button type="button" class="wk-arrow" id="wkPrev" onclick="shiftAdminWeek(-1)" aria-label="上一週">‹</button>
+                <div class="wk-label" id="adminWeekLabel"></div>
+                <button type="button" class="wk-arrow" id="wkNext" onclick="shiftAdminWeek(1)" aria-label="下一週">›</button>
+            </div>
+            <div class="wk-quick">
+                <button type="button" data-w="this" onclick="setAdminWeek('this')">本週</button>
+                <button type="button" data-w="next" onclick="setAdminWeek('next')">下週</button>
+                <button type="button" data-w="all" onclick="setAdminWeek('all')">全部日期</button>
+            </div>
+            <input type="hidden" id="adminWeekFilter" value="">
         </div>
         <div id="adminSummary" style="background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md); padding:10px 14px; margin-bottom:18px; font-size:13.5px; color:var(--ink); display:flex; gap:22px; flex-wrap:wrap;"></div>
 
         <div id="todoBox"></div>
 
-        <h4>⚠️ 未歸還清單</h4>
+        <h4>📅 借用清單 <span style="font-size:12.5px; font-weight:normal; color:var(--ink-2);">（還沒歸還的，依日期）</span></h4>
         <div id="unreturnedContainer" style="overflow-x: auto; padding-bottom: 10px;"></div>
 
         <h4 style="margin-top: 25px; color: var(--pine);">✅ 已歸還清單 <span id="returnedSortHint" style="font-size:12.5px; font-weight:normal; color:var(--ink-2);">(依借用日期分組，日期早的在上)</span></h4>
@@ -1256,10 +1287,53 @@
                 <div style="color:var(--ink-2); font-size:13.5px; margin-top:2px;">🕐 ${item.start_time}–${item.end_time}</div>`;
     }
 
-    // ⚠️ 判斷這筆借用是否已經「逾期未歸還」：借用時段的結束時間已經過了現在，但還沒標記歸還
+    // 🌙 第六十輪：跨日借用（今天借、明天還）。時間一律換算成「從某一天 00:00 起算的小時數」，
+    //    例如 12/6 13:00 借、12/7 10:00 還 → 以 12/6 為準是 13 到 34，才比得出有沒有重疊。
+    function dayIndex(d) { let p = String(d).split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
+    function dueDateOf(r) { let b = String(r.borrow_date || ''), d = String(r.return_due_date || ''); return d && d > b ? d : b; }
+    function isMultiDay(r) { return dueDateOf(r) !== String(r.borrow_date || ''); }
+    function hoursStr(v) { let h = Math.floor(v + 1e-9), m = Math.round((v - h) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
+    function spanOf(r) {   // 絕對小時數 {s, e}
+        return { s: dayIndex(r.borrow_date) * 24 + timeToFloat(r.start_time), e: dayIndex(dueDateOf(r)) * 24 + timeToFloat(r.end_time) };
+    }
+    // 把紀錄換算到 date 這天：時間變成「從 date 00:00 起算」（隔天還的會超過 24），之前就還完的拿掉。
+    // 跨日借用的「場地」只算借用當天（設備帶走，場地不會佔到隔天），記在 _venueEnd。
+    function onDay(records, date) {
+        let base = dayIndex(date) * 24;
+        return (records || []).filter(r => r.borrow_date && r.start_time && r.end_time).map(r => {
+            let sp = spanOf(r), b = dayIndex(r.borrow_date) * 24 - base;
+            if (sp.e - base <= 0) return null;
+            let c = Object.assign({}, r, { borrow_date: String(date), return_due_date: String(date),
+                start_time: hoursStr(Math.max(0, sp.s - base)), end_time: hoursStr(sp.e - base) });
+            if (isMultiDay(r)) c._venueEnd = b + TIME_LAST;
+            return c;
+        }).filter(Boolean);
+    }
+    // 登入後才用得到：抓可能跟 from～to 重疊的紀錄（往前多抓 14 天，涵蓋跨好幾天的借用），換算到 from 那天
+    async function fetchSpanRecords(from, to, excludeId) {
+        let q = db.from('borrow_records').select('*').gte('borrow_date', addDaysStr(from, -14)).lte('borrow_date', to || from);
+        if (excludeId) q = q.neq('id', excludeId);
+        const r = await q;
+        if (r.error) return r;
+        return { data: onDay((r.data || []).filter(x => x.id !== excludeId), from), error: null };
+    }
+    // 換算後的小時數 → 顯示用文字（超過 24 小時就寫成隔天的日期）
+    function slotText(date, t) {
+        let d = Math.floor(t / 24), h = t - d * 24;
+        let range = `${floatToTimeStr(h)}-${floatToTimeStr(h + 0.5)}`;
+        return d > 0 && date ? `${formatDateLabel(addDaysStr(date, d))} ${range}` : range;
+    }
+    // 跨好幾天的借用，譜架上限取這幾天裡最少的
+    function standCapacityRange(date, endFloat) {
+        let cap = standCapacity(date), n = Math.floor((endFloat - 0.01) / 24);
+        for (let i = 1; i <= n; i++) cap = Math.min(cap, standCapacity(addDaysStr(date, i)));
+        return cap;
+    }
+
+    // ⚠️ 判斷這筆借用是否已經「逾期未歸還」：歸還日期的歸還時間已經過了，但還沒標記歸還（第六十輪起看歸還日期）
     function isOverdue(item) {
         if (!item.borrow_date || !item.end_time) return false;
-        let dt = new Date(`${item.borrow_date}T${item.end_time}:00`);
+        let dt = new Date(`${dueDateOf(item)}T${item.end_time}:00`);
         if (isNaN(dt.getTime())) return false;
         return dt.getTime() < Date.now();
     }
@@ -1325,13 +1399,13 @@
 
     // 找出與這筆借用時段重疊、且已被分配走的機台
     function busyUnits(allRecords, item) {
-        let s = timeToFloat(item.start_time), e = timeToFloat(item.end_time);
+        let a = spanOf(item);
         let busy = new Set();
         (allRecords || []).forEach(rec => {
-            if (rec.id === item.id || rec.borrow_date !== item.borrow_date) return;
+            if (rec.id === item.id || !rec.borrow_date) return;
             if (!rec.start_time || !rec.end_time) return;
-            let rs = timeToFloat(rec.start_time), re = timeToFloat(rec.end_time);
-            if (rs < e && re > s) normalizeAssignedList(rec.ma303_assigned).forEach(u => busy.add(u));
+            let b = spanOf(rec);   // 第六十輪：跨日借用到隔天還的機台，隔天也算被佔用
+            if (b.s < a.e && b.e > a.s) normalizeAssignedList(rec.ma303_assigned).forEach(u => busy.add(u));
         });
         return busy;
     }
@@ -1755,9 +1829,10 @@
         let item = adminRecordMap[id];
         if (!item) { alert('找不到這筆資料，請先按「🔄 重新整理」'); return; }
         showLoading('計算可用機台中...');
-        const { data: fetched, error } = await db.from('borrow_records').select('*').eq('borrow_date', item.borrow_date).neq('id', id);
+        const { data: fetched, error } = await db.from('borrow_records').select('*')
+            .gte('borrow_date', addDaysStr(item.borrow_date, -14)).lte('borrow_date', dueDateOf(item)).neq('id', id);
         if (error) { hideLoading(); alert('系統連線失敗'); return; }
-        let others = (fetched || []).filter(r => r.id !== id && String(r.borrow_date) === String(item.borrow_date));
+        let others = (fetched || []).filter(r => r.id !== id);   // 第六十輪：前幾天借、還沒還的也算
         let busy = busyUnits(others, item);
         let free = SPEAKER_UNITS.filter(u => !busy.has(u));
         if (free.length === 0) {
@@ -1875,7 +1950,8 @@
     //    注意：鋼琴不列入計算。每個場地各有自己的鋼琴，而場地本身已經是排他的，
     //    所以只要訂得到場地就一定有那台鋼琴，不可能被別組搶走。
     function windowAvailability(records, startFloat, endFloat, date) {
-        let standCap = date ? standCapacity(date) : STAND_TOTAL;
+        let standCap = date ? standCapacityRange(date, endFloat) : STAND_TOTAL;
+        let myVenueEnd = endFloat > 24 ? TIME_LAST : Infinity;   // 自己跨日的話，場地也只看借用當天
         let maxSpeaker = 0, maxStand = 0;
         let busyVenues = new Set();
 
@@ -1886,7 +1962,7 @@
                 if (timeToFloat(r.start_time) <= t && timeToFloat(r.end_time) > t) {
                     sp += speakerUsage(r);
                     st += parseInt(r.music_stand) || 0;
-                    if (r.location && !isSharedVenue(r.location)) busyVenues.add(r.location);
+                    if (r.location && !isSharedVenue(r.location) && t < Math.min(r._venueEnd === undefined ? Infinity : r._venueEnd, myVenueEnd)) busyVenues.add(r.location);
                 }
             });
             if (sp > maxSpeaker) maxSpeaker = sp;
@@ -1903,16 +1979,18 @@
     //    回傳錯誤訊息，沒問題回傳 null。records 是當天「其他」紀錄（呼叫端要先排除正在編輯的那筆）。
     //    會眾送出借用、管理員編輯紀錄都用這一個函式，規則才不會兩邊不一致。
     function findSlotConflict(records, loc, startFloat, endFloat, reqSpeaker, reqStand, date, reqPianoModel) {
-        let standCap = date ? standCapacity(date) : STAND_TOTAL;
+        // 第六十輪：records 要先用 onDay() 換算到 date 那天；endFloat 超過 24 表示隔天以後才還
+        let standCap = date ? standCapacityRange(date, endFloat) : STAND_TOTAL;
+        let myVenueEnd = endFloat > 24 ? TIME_LAST : Infinity;
         if (reqStand > 0 && 自有譜架場地.indexOf(loc) >= 0) return `⛔ ${loc}場地已有譜架，不另外借譜架。`;
         if (reqStand > 0 && standCap === 0) return `⛔ 這天譜架已借完！`;
         for (let t = startFloat; t < endFloat; t += 0.5) {
-            let timeStr = `${floatToTimeStr(t)}-${floatToTimeStr(t + 0.5)}`;
+            let timeStr = slotText(date, t);
             let usedSpeaker = 0, usedStand = 0;
             for (let r of (records || [])) {
                 if (!r.start_time || !r.end_time) continue;
                 if (timeToFloat(r.start_time) <= t && timeToFloat(r.end_time) > t) {
-                    if (r.location === loc && !isSharedVenue(loc)) return `⛔ ${timeStr}「${loc}」已被預約！`;
+                    if (r.location === loc && !isSharedVenue(loc) && t < Math.min(r._venueEnd === undefined ? Infinity : r._venueEnd, myVenueEnd)) return `⛔ ${timeStr}「${loc}」已被預約！`;
                     // 🎹 第五十一輪（用戶交代）：要架設的鋼琴只有兩台（RD64、舊二琴），同一台同一時段不能借給兩組。
                     //    兒主／幼主用自己的鋼琴，沒有型號，不在這裡檢查。
                     if (reqPianoModel && r.piano === '是' && String(r.piano_model || '').trim() === reqPianoModel && r.location !== loc) {
@@ -1977,9 +2055,12 @@
         let date = document.getElementById('borrowDate').value;
         let s = document.getElementById('startTime').value;
         let e = document.getElementById('endTime').value;
+        let due = document.getElementById('returnDueDate').value;
+        if (!due || due < date) due = date;
+        let endAbs = e ? timeToFloat(e) + (dayIndex(due) - dayIndex(date || due)) * 24 : 0;
 
         // 資料不齊或時間顛倒就先不顯示
-        if (!db || !date || !s || !e || timeToFloat(s) >= timeToFloat(e)) {
+        if (!db || !date || !s || !e || timeToFloat(s) >= endAbs) {
             panel.classList.add('hidden');
             resetAvailabilityLimits();
             return;
@@ -1989,11 +2070,11 @@
         panel.classList.remove('hidden');
         panel.innerHTML = '<span style="color:var(--ink-2);">正在查詢這個時段的剩餘設備…</span>';
 
-        let res = await fetchDayRecords(date);
+        let res = await fetchSpanRecords(date, due);
         if (my !== availToken) return;               // 使用者又改了條件，捨棄這次結果
         if (res.error) { panel.classList.add('hidden'); resetAvailabilityLimits(); return; }
 
-        let a = windowAvailability(res.data, timeToFloat(s), timeToFloat(e), date);
+        let a = windowAvailability(res.data, timeToFloat(s), endAbs, date);
         applyAvailabilityLimits(a);
 
         const line = (label, value, ok) =>
@@ -2004,7 +2085,7 @@
             : line('場地', '全部可借', true);
 
         panel.innerHTML =
-            `<b style="color:var(--pine-ink);">📊 ${formatDateLabel(date)} ${s}–${e} 的剩餘設備</b>
+            `<b style="color:var(--pine-ink);">📊 ${due > date ? `${formatDateLabel(date)} ${s} → ${formatDateLabel(due)} ${e}` : `${formatDateLabel(date)} ${s}–${e}`} 的剩餘設備</b>
              <div style="margin-top:8px;">
                 ${venueMsg}
                 ${line('喇叭', a.speakerLeft > 0 ? `還有 ${a.speakerLeft} 台` : '已全部借出', a.speakerLeft > 0)}
@@ -2224,10 +2305,17 @@
 
     // 歸還時間只能選「晚於借用時間」的選項：早於或等於借用時間的選項變灰不能選；
     // 如果原本選的歸還時間已經不合理（例如先選歸還再把借用時間往後調），就清空讓使用者重選。
+    // 第六十輪：歸還日期在借用日期之後（跨日）時，歸還時間可以比借用時間早（例如今晚 19:00 借、明早 10:00 還）
+    const 日期欄位 = { startTime: ['borrowDate', 'returnDueDate'], editStart: ['editDate', 'editReturnDueDate'] };
     function syncEndTimeOptions(startId, endId) {
         let start = document.getElementById(startId).value;
         let endSel = document.getElementById(endId);
-        let s = start ? timeToFloat(start) : -1;
+        let ids = 日期欄位[startId], crossDay = false;
+        if (ids) {
+            let b = document.getElementById(ids[0]).value, d = document.getElementById(ids[1]).value;
+            crossDay = !!(b && d && d > b);
+        }
+        let s = start && !crossDay ? timeToFloat(start) : -1;
         Array.from(endSel.options).forEach(o => {
             if (!o.value) return;
             o.disabled = s >= 0 && timeToFloat(o.value) <= s;
@@ -2463,13 +2551,15 @@
         if (!requireDb()) return;
         let label = formatDateLabel(date);
         showLoading('計算分配方式中...');
-        const { data: fetched, error } = await db.from('borrow_records').select('*').eq('borrow_date', date);
+        const { data: fetched, error } = await db.from('borrow_records').select('*')
+            .gte('borrow_date', addDaysStr(date, -14)).lte('borrow_date', addDaysStr(date, 14));
         hideLoading();
         if (error) { alert('系統連線失敗'); return; }
         // 用最新資料在暫存裡排：前面的組排走的機台，後面重疊的組就不會再拿到
-        let dayRecs = (fetched || []).filter(r => String(r.borrow_date) === String(date)).map(r => Object.assign({}, r));
+        // 第六十輪：前後幾天跨日借用的機台也一起算（busyUnits 看實際時間有沒有重疊）
+        let dayRecs = (fetched || []).map(r => Object.assign({}, r));
         let pending = dayRecs
-            .filter(r => r.is_returned === false && speakerUsage(r) > 0 && normalizeAssignedList(r.ma303_assigned).length === 0)
+            .filter(r => String(r.borrow_date) === String(date) && r.is_returned === false && speakerUsage(r) > 0 && normalizeAssignedList(r.ma303_assigned).length === 0)
             .sort((a, b) => timeToFloat(a.start_time) - timeToFloat(b.start_time) || a.id - b.id);
         if (pending.length === 0) { alert(`${label} 的喇叭都已經分配好了。`); loadAdminData(); return; }
 
@@ -2561,7 +2651,7 @@
         let el = find();
         let filter = document.getElementById('adminWeekFilter');
         if (!el && filter && filter.value !== '') {
-            filter.value = '';
+            filter.value = mondayOf(date);
             await loadAdminData();
             el = find();
         }
@@ -2654,10 +2744,11 @@
                 <div class="sr-main">
                     <div><b>📅 ${formatDateLabel(r.borrow_date)} ${r.start_time}–${r.end_time}</b>　📍 ${escapeHtml(r.location)} ${status}</div>
                     <div><span style="color:var(--ink-2);">借用人：</span>${res.phone ? escapeHtml(r.leader_name) : markMatch(r.leader_name, res.q, false)}${fuzzy}　<span style="color:var(--ink-2);">小組：</span>${res.phone ? escapeHtml(r.group_name || '—') : markMatch(r.group_name || '—', res.q, false)}　<span style="color:var(--ink-2);">設備組負責人：</span>${escapeHtml(r.equipment_lead || '—')}</div>
+                    ${r.is_returned ? `<div class="sr-ret">${searchReturnLine(r)}</div>` : ''}
                 </div>
                 <div class="sr-actions">
                     <button type="button" class="go" onclick="jumpToRecord(${r.id})">📍 跳到這筆</button>
-                    ${r.is_returned ? '' : `<button type="button" class="ed" onclick="openEdit(${r.id})">✏️ 修改這筆</button>`}
+                    ${r.is_returned ? `<button type="button" class="ed" onclick="undoReturn(${r.id})">↩️ 改回未歸還</button>` : `<button type="button" class="ed" onclick="openEdit(${r.id})">✏️ 修改這筆</button>`}
                 </div>
             </div>`;
         });
@@ -2676,8 +2767,8 @@
             : document.querySelector(`#unreturnedContainer [data-id="${id}"]`);
         let el = find();
         let filter = document.getElementById('adminWeekFilter');
-        if (!el && filter && filter.value !== '') {   // 被週次篩選藏起來了 → 切回所有紀錄
-            filter.value = '';
+        if (!el && filter && filter.value !== '') {   // 被週次篩選藏起來了 → 切到那一筆所在的週
+            filter.value = r.borrow_date ? mondayOf(r.borrow_date) : '';
             await loadAdminData();
             el = find();
         }
@@ -2845,12 +2936,14 @@
         let date = document.getElementById('editDate').value;
         let st = document.getElementById('editStart').value, en = document.getElementById('editEnd').value;
         let loc = document.getElementById('editLocation').value;
-        if (!date || !st || !en || timeToFloat(st) >= timeToFloat(en)) return;
+        let due = document.getElementById('editReturnDueDate').value;
+        if (!due || due < date) due = date;
+        if (!date || !st || !en) return;
+        let s = timeToFloat(st), e = timeToFloat(en) + (dayIndex(due) - dayIndex(date)) * 24;
+        if (s >= e) return;
         let my = ++editAvailToken;
-        const { data, error } = await db.from('borrow_records').select('*').eq('borrow_date', date).neq('id', id);
+        const { data: others, error } = await fetchSpanRecords(date, due, id);
         if (my !== editAvailToken || error) return;
-        let others = (data || []).filter(r => r.id !== id && String(r.borrow_date) === String(date));
-        let s = timeToFloat(st), e = timeToFloat(en);
         let a = windowAvailability(others, s, e, date);
 
         // 喇叭：沒有剩的就鎖住「需要」（兒主、幼主、交誼廳本來就不借喇叭，那題是隱藏的）
@@ -2961,20 +3054,19 @@
         if (!isAllowedDate(date)) { alert('借用日期超出開放範圍。'); return; }
         if (!start || !end) { alert('請填寫借用與歸還時間。'); return; }
         if (!/:(00|30)$/.test(start) || !/:(00|30)$/.test(end)) { alert('時間請以半小時為單位（例如 14:00、14:30）。'); return; }
-        let s = timeToFloat(start), e = timeToFloat(end);
-        if (s >= e) { alert('歸還時間必須晚於借用時間！'); return; }
         if (!isAllowedDate(returnDueDate)) { alert('歸還日期超出開放範圍。'); return; }
         if (returnDueDate < date) { alert('歸還日期不能早於借用日期。'); return; }
+        let s = timeToFloat(start), e = timeToFloat(end) + (dayIndex(returnDueDate) - dayIndex(date)) * 24;
+        if (s >= e) { alert('歸還時間必須晚於借用時間！\n（隔天才還的話，請把「歸還日期」改成隔天）'); return; }
         if (!name) { alert('請填寫負責人。'); return; }
         if (!groupName) { alert('請填寫小組名稱。'); return; }
         if (!equipmentLead) { alert('請選擇設備組負責人。'); return; }
 
         showLoading('檢查時段衝突中...');
         try {
-            const { data: fetched, error } = await db.from('borrow_records').select('*').eq('borrow_date', date).neq('id', id);
+            // 第六十輪：連前幾天借、到這段時間還沒還的也要算進來（排除正在編輯的這筆，不然會跟自己衝突）
+            const { data: others, error } = await fetchSpanRecords(date, returnDueDate, id);
             if (error) { hideLoading(); alert('系統連線失敗'); return; }
-            // 再保險過濾一次：只留同一天、而且不是正在編輯的這筆（不然會跟自己衝突）
-            let others = (fetched || []).filter(r => r.id !== id && String(r.borrow_date) === String(date));
 
             let assigned = normalizeAssignedList(old.ma303_assigned);
             let reqSpeaker = wantSpeaker ? Math.max(1, assigned.length) : 0;
@@ -2988,8 +3080,8 @@
             if (!wantSpeaker) {
                 newAssigned = null;
             } else {
-                let busy = busyUnits(others, { id: id, borrow_date: date, start_time: start, end_time: end });
-                let timeChanged = (date !== old.borrow_date || start !== old.start_time || end !== old.end_time);
+                let busy = busyUnits(others, { id: id, borrow_date: date, return_due_date: returnDueDate, start_time: start, end_time: end });
+                let timeChanged = (date !== old.borrow_date || start !== old.start_time || end !== old.end_time || returnDueDate !== dueDateOf(old));
                 let clash = (assigned.length > 0 && timeChanged) ? assigned.filter(u => busy.has(u)) : [];
                 if (assigned.length === 0 || clash.length > 0) {
                     let free = SPEAKER_UNITS.filter(u => !busy.has(u));
@@ -3228,12 +3320,7 @@
     });
 
     function renderAdminCards(dates, unreturnedGroups, returnedList, records, totalUnreturned, overdueCount) {
-        // 頂部三個數字方塊
-        document.getElementById('adminSummary').innerHTML = `<div class="stat-tiles">
-            <div class="tile"><b>${totalUnreturned}</b><span>未歸還</span></div>
-            <div class="tile ${overdueCount > 0 ? 'red' : ''}"><b>${overdueCount}</b><span>已逾期</span></div>
-            <div class="tile green"><b>${returnedList.length}</b><span>已歸還</span></div>
-        </div>`;
+        document.getElementById('adminSummary').innerHTML = statTilesHtml(unreturnedGroups, returnedList);
 
         // 未歸還：每天一個深色標題＋備品清單，底下每組一張卡片
         let html = dates.length > 1 ? dayFoldTools() : '';
@@ -3254,11 +3341,7 @@
                     ${badges || dueDateBadge(item) ? `<div>${badges}${dueDateBadge(item)}</div>` : ''}
                     ${hasNote(item) ? `<div class="bk-note">📝 <b>備註：</b>${noteHtml(item.notes)}</div>` : ''}
                     ${extraBlock(item)}
-                    <div class="bk-equip">
-                        <span class="k">🔊 喇叭</span><div>${needSpeaker ? speakerAssignUI(item, records) : '<span style="color:var(--line-strong);">不需要</span>'}</div>
-                        <span class="k">🎼 譜架</span><div>${standCell(item)}</div>
-                        <span class="k">🎹 鋼琴</span><div>${pianoCell(item)}</div>
-                    </div>
+                    ${equipRows(item, records)}
                     <div class="bk-actions two">
                         <button class="btn-edit" onclick="openEdit(${item.id})">✏️ 修改這筆</button>
                         <button class="btn-ok" onclick="adminMarkReturned(${item.id})">✅ 歸還</button>
@@ -3308,11 +3391,13 @@
         // 手機上欄位多本來就會超出螢幕寬度需要橫向捲動，就算把時間/場地、姓名/電話這類欄位硬擠在同一格，
         // 也還是得橫向捲動才看得到後面的欄位，反而讓資訊更難讀。乾脆統一拆開，配合下面 #unreturnedContainer/
         // #returnedContainer 的 overflow-x:auto 讓整張表可以橫向捲動，內容清楚優先。
-        let weekFilter = document.getElementById("adminWeekFilter").value;
+        let weekFilter = '';
         const { data: records, error } = await db.from('borrow_records').select('*');
         if (error) return;
         adminRecordMap = {};
         records.forEach(r => { adminRecordMap[r.id] = r; });   // 給「編輯」「代為歸還」視窗查資料用
+        weekFilter = initAdminWeek(records);
+        renderWeekNav();
         renderTodo(records);        // 📌 待辦事項：用全部資料，不受週次篩選影響
         refreshAdminSearch();       // 🔍 搜尋框有字的話，用最新資料重新找一次（例如剛編輯完）
 
@@ -3320,23 +3405,7 @@
         //    暫時只用新增的「11 月」整月篩選；月份判斷從「只認 12 月」改成 isAllowedDate() 涵蓋的月份）。
         function passFilter(item) {
             if (weekFilter === '' || !item.borrow_date) return true;
-            let parts = item.borrow_date.split('-');
-            if (parts.length !== 3) return true;
-            let month = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
-            // 第三十四輪：11 月也跟 12 月一樣分四週（n1~n4）
-            if (weekFilter[0] === 'n') {
-                if (month !== 11) return false;
-                if (weekFilter === 'n1') return day <= 7;
-                if (weekFilter === 'n2') return day >= 8 && day <= 14;
-                if (weekFilter === 'n3') return day >= 15 && day <= 21;
-                return day >= 22;
-            }
-            if (month !== 12) return false;
-            if (weekFilter === '1') return day >= 1 && day <= 7;
-            if (weekFilter === '2') return day >= 8 && day <= 14;
-            if (weekFilter === '3') return day >= 15 && day <= 21;
-            if (weekFilter === '4') return day >= 22;
-            return true;
+            return item.borrow_date >= weekFilter && item.borrow_date <= addDaysStr(weekFilter, 6);
         }
 
         let unreturnedGroups = {};
@@ -3361,10 +3430,7 @@
             totalUnreturned++;
             if (isOverdue(item)) overdueCount++;
         }));
-        document.getElementById('adminSummary').innerHTML =
-            `<span>📋 未歸還 <b style="color:var(--red);">${totalUnreturned}</b> 組</span>` +
-            (overdueCount > 0 ? `<span style="color:var(--red); font-weight:bold;">⚠️ 其中 ${overdueCount} 組已逾期</span>` : '') +
-            `<span>✅ 已歸還 <b style="color:var(--pine);">${returnedList.length}</b> 組</span>`;
+        document.getElementById('adminSummary').innerHTML = statTilesHtml(unreturnedGroups, returnedList);
 
         // 📱 手機寬度：改畫卡片版（下面的表格版是電腦寬度才用）
         if (isPhoneAdmin()) {
@@ -3549,11 +3615,13 @@
             if (!endTime) { formProblem('endTime', "請選擇歸還時間。"); return; }
             var startFloat = timeToFloat(startTime);
             var endFloat = timeToFloat(endTime);
-            if (startFloat >= endFloat) { formProblem('endTime', "歸還時間必須晚於借用時間！"); return; }
             // 📅 歸還日期：沒選就預設跟借用日期同一天；一定要在借用日期（含）之後
             if (!returnDueDate) returnDueDate = date;
             if (!isAllowedDate(returnDueDate)) { formProblem('returnDueDate', "歸還日期超出開放範圍，請重新選擇。"); return; }
             if (returnDueDate < date) { formProblem('returnDueDate', "歸還日期不能早於借用日期。"); return; }
+            // 同一天還才需要「歸還時間晚於借用時間」；隔天還的，時間換算成從借用日起算（例如明早 10:00 = 34）
+            var endAbs = endFloat + (dayIndex(returnDueDate) - dayIndex(date)) * 24;
+            if (startFloat >= endAbs) { formProblem('endTime', "歸還時間必須晚於借用時間！\n（隔天才還的話，請把「歸還日期」改成隔天）"); return; }
             if (!loc) { formProblem('location', "請選擇借用場地。"); return; }
             if (name.length < 2) { formProblem('leaderName', "請填寫負責人姓名（至少 2 個字）。"); return; }
             if (!groupName) { formProblem('groupName', "請填寫小組名稱。"); return; }
@@ -3571,10 +3639,10 @@
 
             showLoading("檢查時段與設備狀態中...");
 
-            const { data: records, error: fetchError } = await fetchDayRecords(date);
+            const { data: records, error: fetchError } = await fetchSpanRecords(date, returnDueDate);
             if (fetchError) { hideLoading(); alert("系統連線失敗"); return; }
 
-            let conflict = findSlotConflict(records, loc, startFloat, endFloat, reqSpeaker, reqStand, date, (reqPiano && 需架設鋼琴場地.indexOf(loc) >= 0) ? pianoModel : '');
+            let conflict = findSlotConflict(records, loc, startFloat, endAbs, reqSpeaker, reqStand, date, (reqPiano && 需架設鋼琴場地.indexOf(loc) >= 0) ? pianoModel : '');
             if (conflict) { hideLoading(); alert(conflict); return; }
 
             // 🔊 第三十三輪：喇叭改成系統自動分配下一台空著的機台（不再由管理員手動勾選 A/B/C/MA707），
@@ -3585,9 +3653,7 @@
             //    這裡借用表單已經是登入後才看得到的後台功能，改用有權限的 select('*') 抓完整欄位。
             let assignedUnit = null;
             if (reqSpeaker > 0) {
-                const { data: fullDay, error: fullErr } = await db.from('borrow_records').select('*').eq('borrow_date', date);
-                let dayRecs = fullErr ? [] : (fullDay || []).filter(r => String(r.borrow_date) === String(date));
-                let busy = busyUnits(dayRecs, { id: -1, borrow_date: date, start_time: startTime, end_time: endTime });
+                let busy = busyUnits(records, { id: -1, borrow_date: date, return_due_date: returnDueDate, start_time: startTime, end_time: endTime });
                 let free = SPEAKER_UNITS.filter(u => !busy.has(u));
                 assignedUnit = free.length ? free[0] : null;
                 // 🛑 使用者要求（第三十四輪）：既然是自動分配，沒有空機台就直接擋在送出表單這一步，
@@ -3599,6 +3665,13 @@
                 }
             }
 
+            let extraList = [], extraBad = 表單備品.findIndex(x => !String(x.name || '').trim());
+            if (extraBad >= 0) {
+                hideLoading();
+                alert(`「其他設備」第 ${extraBad + 1} 個還沒填設備名稱。\n請填上名稱，或按 ✕ 拿掉。`);
+                return;
+            }
+            extraList = sumExtraItems(表單備品.map(x => ({ name: String(x.name).trim(), qty: x.qty })));
             document.getElementById('loadingText').innerText = "資料傳送中...";
             let techNode = document.querySelector('input[name="needTech"]:checked');
             var techOption = usesOwnSound(loc) && techNode ? techNode.value : "否";
@@ -3607,7 +3680,9 @@
                 borrow_date: date, start_time: startTime, end_time: endTime, return_due_date: returnDueDate, location: loc,
                 leader_name: name, leader_phone: '', group_name: groupName, equipment_lead: equipmentLead, need_tech: techOption,
                 ma303: reqSpeaker.toString(), ma707: "0", ma303_assigned: assignedUnit,
-                piano: reqPiano ? "是" : "無", piano_model: pianoModel, music_stand: reqStand.toString(), notes: document.getElementById("notes").value
+                piano: reqPiano ? "是" : "無", piano_model: pianoModel, music_stand: reqStand.toString(), notes: document.getElementById("notes").value,
+                // 有加其他設備＝已登記；只寫備註＝提醒事項（不用再登記）；都沒有＝空白
+                extra_items: extraList.length ? JSON.stringify(extraList) : (document.getElementById("notes").value.trim() ? '[]' : null)
             }]);
 
             hideLoading();
@@ -3617,6 +3692,7 @@
                 let speakerMsg = reqSpeaker > 0 ? (assignedUnit ? `\n🔊 已自動分配喇叭：${assignedUnit}` : `\n❓ 喇叭目前沒有空的機台，請到後台人工協調。`) : '';
                 setTimeout(() => {
                     document.getElementById("borrowForm").reset();
+                    表單備品 = []; renderFormExtras();
                     setDateValue('borrowDate', ''); setDateValue('returnDueDate', '');
                     document.getElementById('availPanel').classList.add('hidden');
                     resetAvailabilityLimits();
@@ -3632,6 +3708,97 @@
             alert("發生例外錯誤，請檢查資料或重新載入網頁：" + e.message);
         }
     }
+
+    // ================= 第五十九輪 =================
+    // 📅 後台週次：隱藏欄位存那週的星期一（空白＝全部日期）。
+    //    剛打開後台時，跳到「最早一筆還沒歸還」的那一週（逾期的或接下來要借的），都沒有就看本週。
+    function initAdminWeek(records) {
+        let f = document.getElementById('adminWeekFilter');
+        if (!f.dataset.ready) {
+            let first = (records || []).filter(r => r.is_returned === false && r.borrow_date).map(r => String(r.borrow_date)).sort()[0];
+            f.value = mondayOf(first || todayStr());
+            f.dataset.ready = '1';
+        }
+        return f.value;
+    }
+    function renderWeekNav() {
+        let mon = document.getElementById('adminWeekFilter').value, thisMon = mondayOf(todayStr());
+        let label = document.getElementById('adminWeekLabel');
+        document.getElementById('wkPrev').disabled = document.getElementById('wkNext').disabled = !mon;
+        let which = !mon ? 'all' : mon === thisMon ? 'this' : mon === addDaysStr(thisMon, 7) ? 'next' : '';
+        document.querySelectorAll('.wk-quick button').forEach(b => b.classList.toggle('on', b.dataset.w === which));
+        if (!mon) { label.innerHTML = '<span class="wk-tag">全部日期</span><span class="wk-range">所有借用紀錄</span>'; return; }
+        let rel = { this: '本週', next: '下週' }[which] || (mon === addDaysStr(thisMon, -7) ? '上週' : '');
+        label.innerHTML = `<span class="wk-tag">${signWeekLabel(mon)}${rel ? '・' + rel : ''}</span>` +
+            `<span class="wk-range">${formatDateLabel(mon)} ～ ${formatDateLabel(addDaysStr(mon, 6))}</span>`;
+    }
+    function setAdminWeek(w) {
+        let thisMon = mondayOf(todayStr());
+        document.getElementById('adminWeekFilter').value = w === 'all' ? '' : w === 'next' ? addDaysStr(thisMon, 7) : thisMon;
+        loadAdminData();
+    }
+    function shiftAdminWeek(n) {
+        let f = document.getElementById('adminWeekFilter');
+        if (!f.value) return;
+        f.value = addDaysStr(f.value, 7 * n);
+        loadAdminData();
+    }
+    function toggleTutorial() {
+        let box = document.getElementById('tutorialBox'), open = box.style.display === 'none';
+        box.style.display = open ? '' : 'none';
+        document.getElementById('btnTutorial').classList.toggle('on', open);
+    }
+    // 📋 數字方塊：「借出中」是已經領走還沒還；「預約中」是日期還沒到、設備還在倉庫
+    function statTilesHtml(unreturnedGroups, returnedList) {
+        let out = 0, booked = 0, overdue = 0;
+        Object.keys(unreturnedGroups).forEach(d => unreturnedGroups[d].forEach(r => {
+            if (hasStarted(r)) out++; else booked++;
+            if (isOverdue(r)) overdue++;
+        }));
+        return `<div class="stat-tiles">
+            <div class="tile"><b>${out}</b><span>借出中</span></div>
+            <div class="tile"><b>${booked}</b><span>預約中</span></div>
+            <div class="tile ${overdue > 0 ? 'red' : ''}"><b>${overdue}</b><span>已逾期</span></div>
+            <div class="tile green"><b>${returnedList.length}</b><span>已歸還</span></div>
+        </div>`;
+    }
+    // 手機卡片：只列這組有借的設備
+    function equipRows(item, records) {
+        let rows = [];
+        if (speakerUsage(item) > 0) rows.push(`<span class="k">🔊 喇叭</span><div>${speakerAssignUI(item, records)}</div>`);
+        if ((parseInt(item.music_stand) || 0) > 0) rows.push(`<span class="k">🎼 譜架</span><div>${standCell(item)}</div>`);
+        if (item.piano === '是') rows.push(`<span class="k">🎹 鋼琴</span><div>${pianoCell(item)}</div>`);
+        return rows.length ? `<div class="bk-equip">${rows.join('')}</div>` : '<div class="bk-equip-none">沒有借喇叭、譜架、鋼琴</div>';
+    }
+    // 搜尋結果裡已歸還的那筆：歸還時間＋歸還狀況
+    function searchReturnLine(r) {
+        let ts = returnTimeOf(r);
+        let when = ts ? formatReturnTimeShort(ts) : (r.return_date ? formatDateLabel(String(r.return_date).slice(0, 10)) : '—');
+        let byAdmin = parseAdminReturn(r.return_notes);
+        let note = byAdmin ? byAdmin.note : String(r.return_notes || '').trim();
+        let st = !note || note.includes('正常') ? `✅ ${escapeHtml(note || '正常歸還')}` : `<b style="color:var(--amber);">⚠️ ${escapeHtml(note)}</b>`;
+        return `🕒 歸還 ${when}　${st}`;
+    }
+    // 📦 借用單「其他設備」：點常用設備加進來、調數量，送出時直接存成已登記
+    const 常用備品 = ['投影機', 'HDMI 線', '延長線', '麥克風架', '折疊桌', '譜燈'];
+    let 表單備品 = [];
+    function renderFormExtras(focusLast) {
+        let chips = document.getElementById('xiChips'), rows = document.getElementById('xiRows');
+        if (!chips || !rows) return;
+        chips.innerHTML = 常用備品.filter(n => !表單備品.some(x => x.name === n))
+            .map(n => `<button type="button" class="xi-chip" onclick="addFormExtra('${n}')">＋ ${n}</button>`).join('') +
+            '<button type="button" class="xi-chip other" onclick="addFormExtra(\'\')">＋ 其他設備</button>';
+        rows.innerHTML = 表單備品.map((x, i) => `<div class="xi-row">
+                <input type="text" maxlength="20" value="${escapeHtml(x.name)}" placeholder="設備名稱" oninput="表單備品[${i}].name = this.value">
+                <div class="xi-qty"><button type="button" onclick="stepFormExtra(${i}, -1)" aria-label="減少">−</button><b>${x.qty}</b><button type="button" onclick="stepFormExtra(${i}, 1)" aria-label="增加">＋</button></div>
+                <button type="button" class="xi-del" onclick="removeFormExtra(${i})" aria-label="拿掉">✕</button>
+            </div>`).join('');
+        if (focusLast) { let ins = rows.querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus(); }
+    }
+    function addFormExtra(name) { 表單備品.push({ name: name, qty: 1 }); renderFormExtras(!name); }
+    function stepFormExtra(i, d) { 表單備品[i].qty = Math.min(50, Math.max(1, 表單備品[i].qty + d)); renderFormExtras(); }
+    function removeFormExtra(i) { 表單備品.splice(i, 1); renderFormExtras(); }
+    renderFormExtras();
 
     function resetReturnForm() {
         document.getElementById('returnSearchName').value = recallName();
