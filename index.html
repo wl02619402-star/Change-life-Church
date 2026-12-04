@@ -787,7 +787,7 @@
             <div class="form-group"><label>🎼 譜架 <span id="editStandNote" style="font-weight:normal; color:var(--ink-2); font-size:13.5px;"></span></label>
                 <select id="editStand">
                     <option value="0">不需要</option><option value="1">1 個</option><option value="2">2 個</option>
-                    <option value="3">3 個</option><option value="4">4 個</option><option value="5">5 個</option><option value="6">6 個</option>
+                    <option value="3">3 個</option><option value="4">4 個</option><option value="5">5 個</option><option value="6">6 個</option><option value="7">7 個</option><option value="8">8 個</option>
                 </select>
             </div>
             <div class="form-group" id="editPianoGroup"><label id="editPianoLabel">🎹 鋼琴</label>
@@ -1183,15 +1183,16 @@
     }
 
     const SPEAKER_TOTAL = 4;   // 喇叭總數
-    const STAND_TOTAL = 6;     // 譜架總數
+    const STAND_TOTAL = 8;     // 譜架總數（第六十三輪：實際清點是 8 個，原本寫 6）
     // 🎼 譜架的特殊日期（使用者交代，第二十七輪）：
     //    不外借：12/13「聖誕總彩日」一整天譜架都不外借（12/19 第四十九輪改成預留，見下方）。
-    //    預留：12/11「校園教會」一整天先預留 2 個，小組只能借剩下的 4 個。
+    //    預留：12/11「校園教會」一整天先預留 2 個，小組只能借剩下的。
     //    會眾那邊不解釋原因，只顯示「已借完」。
     const 譜架不外借日期 = { '2026-12-13': '聖誕總彩日' };
     //    預留（第三十八輪追加）：「南區校園教會」一整天先預留 2 個（第五十三輪：11/27 改期到 12/4）。
-    //    第四十九輪（使用者交代）：12/19「聖誕特會」從整天不外借改成預留 3 個，小組可以借剩下的 3 個。
-    const 譜架預留 = { '2026-12-04': { n: 2, why: '南區校園教會' }, '2026-12-11': { n: 2, why: '校園教會' }, '2026-12-19': { n: 3, why: '聖誕特會' } };
+    //    第四十九輪（使用者交代）：12/19「聖誕特會」從整天不外借改成「小組總共可以借 3 個」。
+    //    第六十三輪：總數改成 8 之後，12/19 照使用者原本的交代維持可借 3 個，所以預留改成 5 個。
+    const 譜架預留 = { '2026-12-04': { n: 2, why: '南區校園教會' }, '2026-12-11': { n: 2, why: '校園教會' }, '2026-12-19': { n: 5, why: '聖誕特會' } };
     // 這天整天最多可以借出幾個譜架
     function standCapacity(date) {
         date = String(date || '');
@@ -4096,6 +4097,13 @@
     const 簽收表每頁列數 = 9;
     const 簽收表最少空白列 = 4;   // 臨時借用手寫用（使用者交代：至少 4 列，不夠就多印一頁）
     const 簽收表欄位 = [['日期', 24], ['時間', 27], ['小組負責人', 52], ['領取設備', 52], ['領取簽名', 62], ['歸還簽名', 62]];   // 寬度 mm，合計 279
+    // 第六十三輪（使用者交代，只有這一次）：12/4 中午已經印過這週的簽收表，之後才登記的排在最後面，
+    //    前面幾頁的順序就跟印好的一樣，只要補印最後一頁。其他週照日期、時間排。
+    const 簽收表已印時間 = { '2026-11-30': '2026-12-04T12:00:00+08:00' };   // 那週的星期一 → 印出的時間
+    function 印後才登記(r) {
+        let t = 簽收表已印時間[mondayOf(r.borrow_date)];
+        return t && r.created_at && new Date(r.created_at) > new Date(t) ? 1 : 0;
+    }
     let 簽收表資料 = [], 簽收表週一 = '';
 
     function mondayOf(dateStr) {
@@ -4141,7 +4149,7 @@
         if (!box) return;
         let sunday = addDaysStr(簽收表週一, 6);
         let list = 簽收表資料.filter(r => r.borrow_date >= 簽收表週一 && r.borrow_date <= sunday)
-            .sort((a, b) => String(a.borrow_date).localeCompare(String(b.borrow_date)) || timeToFloat(a.start_time) - timeToFloat(b.start_time));
+            .sort((a, b) => 印後才登記(a) - 印後才登記(b) || String(a.borrow_date).localeCompare(String(b.borrow_date)) || timeToFloat(a.start_time) - timeToFloat(b.start_time));
         let label = signWeekLabel(簽收表週一), range = `${signShortDate(簽收表週一)}–${signShortDate(sunday)}`;
         let pages = Math.ceil((list.length + 簽收表最少空白列) / 簽收表每頁列數);
         let head = '<colgroup>' + 簽收表欄位.map(c => `<col style="width:${(c[1] / 279 * 100).toFixed(3)}%">`).join('') + '</colgroup><thead><tr>' +
