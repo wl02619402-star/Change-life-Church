@@ -4097,13 +4097,6 @@
     const 簽收表每頁列數 = 9;
     const 簽收表最少空白列 = 4;   // 臨時借用手寫用（使用者交代：至少 4 列，不夠就多印一頁）
     const 簽收表欄位 = [['日期', 24], ['時間', 27], ['小組負責人', 52], ['領取設備', 52], ['領取簽名', 62], ['歸還簽名', 62]];   // 寬度 mm，合計 279
-    // 第六十三輪（使用者交代，只有這一次）：12/4 中午已經印過這週的簽收表，之後才登記的排在最後面，
-    //    前面幾頁的順序就跟印好的一樣，只要補印最後一頁。其他週照日期、時間排。
-    const 簽收表已印時間 = { '2026-11-30': '2026-12-04T12:00:00+08:00' };   // 那週的星期一 → 印出的時間
-    function 印後才登記(r) {
-        let t = 簽收表已印時間[mondayOf(r.borrow_date)];
-        return t && r.created_at && new Date(r.created_at) > new Date(t) ? 1 : 0;
-    }
     let 簽收表資料 = [], 簽收表週一 = '';
 
     function mondayOf(dateStr) {
@@ -4149,7 +4142,7 @@
         if (!box) return;
         let sunday = addDaysStr(簽收表週一, 6);
         let list = 簽收表資料.filter(r => r.borrow_date >= 簽收表週一 && r.borrow_date <= sunday)
-            .sort((a, b) => 印後才登記(a) - 印後才登記(b) || String(a.borrow_date).localeCompare(String(b.borrow_date)) || timeToFloat(a.start_time) - timeToFloat(b.start_time));
+            .sort((a, b) => String(a.borrow_date).localeCompare(String(b.borrow_date)) || timeToFloat(a.start_time) - timeToFloat(b.start_time));
         let label = signWeekLabel(簽收表週一), range = `${signShortDate(簽收表週一)}–${signShortDate(sunday)}`;
         let pages = Math.ceil((list.length + 簽收表最少空白列) / 簽收表每頁列數);
         let head = '<colgroup>' + 簽收表欄位.map(c => `<col style="width:${(c[1] / 279 * 100).toFixed(3)}%">`).join('') + '</colgroup><thead><tr>' +
