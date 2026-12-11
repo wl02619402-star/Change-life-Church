@@ -4212,6 +4212,18 @@
         d.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>${document.title}</title>${css}</head>` +
             `<body class="signing"><div id="signOverlay" class="${box.className}">${pages.outerHTML}</div></body></html>`);
         d.close();
+        // 第七十一輪（使用者回報）：Chrome、Dock App 列印時一頁簽收表塞不進一張 A4，最後一列被擠到下一張、留一大片白。
+        //    先量每一頁實際多高，超過可印範圍就整頁等比例縮小，保證一頁簽收表剛好一張紙。
+        let webkit = box.className === 'webkit';
+        let stageBox = d.getElementById('signOverlay');
+        stageBox.className = '';   // 不用 Safari 專用尺寸，統一靠縮放
+        let mm = 96 / 25.4;
+        d.querySelectorAll('.sign-page').forEach(pg => {
+            let h = pg.getBoundingClientRect().height / mm;
+            let z = Math.min(1, 176 / h, webkit ? 0.88 : 1);   // A4 橫式扣掉邊界約 194mm 高，留一點餘裕給瀏覽器自己放大
+            pg.style.zoom = z.toFixed(3);
+            pg.style.margin = '0 auto';
+        });
         let go = () => {
             try { f.contentWindow.focus(); f.contentWindow.print(); }
             catch (e) { window.print(); }   // 萬一這個瀏覽器不能從小頁面列印，就照舊印整頁
