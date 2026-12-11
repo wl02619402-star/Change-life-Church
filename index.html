@@ -4192,6 +4192,34 @@
         window.removeEventListener('popstate', closeSignSheet);
     }
 
+    // 第六十九輪（使用者回報）：從 Dock 上的網頁 App 列印，預覽正常但印出來是白紙。
+    //    改成把簽收表複製到一個只裝簽收表的隱形小頁面（iframe）裡列印，不受整個網站版面影響。
+    function printSignSheet() {
+        let box = document.getElementById('signOverlay');
+        if (!box) return;
+        let old = document.getElementById('signPrintFrame');
+        if (old) old.remove();
+        let f = document.createElement('iframe');
+        f.id = 'signPrintFrame';
+        f.setAttribute('aria-hidden', 'true');
+        f.style.cssText = 'position:fixed; left:-12000px; top:0; width:1200px; height:900px; border:0;';
+        document.body.appendChild(f);
+        let css = [...document.querySelectorAll('style')].map(x => x.outerHTML).join('');
+        let pages = box.querySelector('.sign-pages').cloneNode(true);
+        pages.style.zoom = 1;
+        let d = f.contentDocument;
+        d.open();
+        d.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>${document.title}</title>${css}</head>` +
+            `<body class="signing"><div id="signOverlay" class="${box.className}">${pages.outerHTML}</div></body></html>`);
+        d.close();
+        let go = () => {
+            try { f.contentWindow.focus(); f.contentWindow.print(); }
+            catch (e) { window.print(); }   // 萬一這個瀏覽器不能從小頁面列印，就照舊印整頁
+            setTimeout(() => f.remove(), 60000);
+        };
+        go();   // 直接在按鈕當下列印，Safari 才不會當成自動跳出的列印而擋掉
+    }
+
     async function openSignSheet() {
         if (!requireDb()) return;
         showLoading('整理簽收表中...');
@@ -4211,7 +4239,7 @@
         box.innerHTML = `<div class="sign-bar"><div class="sign-week"></div>
             <button type="button" onclick="shiftSignWeek(-1)">上一週</button>
             <button type="button" onclick="shiftSignWeek(1)">下一週</button>
-            <button type="button" class="go" onclick="window.print()">列印／存成 PDF</button>
+            <button type="button" class="go" onclick="printSignSheet()">列印／存成 PDF</button>
             <button type="button" onclick="closeSignSheet()">關閉</button></div><div class="sign-pages"></div>`;
         document.body.appendChild(box);
         document.body.classList.add('signing');
