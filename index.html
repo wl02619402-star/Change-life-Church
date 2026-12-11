@@ -4103,6 +4103,8 @@
     // 第六十五輪（使用者交代，只有這一筆）：恕帆 12/5 是第 2 頁印好之後才登記的，排序時當作 15:29，
     //    就會落在第 3 頁第一列，第 2 頁不用重印。紙上印的時間還是 11:30。
     const 簽收表排序時間 = { 120: '15:29' };   // 借用紀錄 id → 排序用的時間
+    // 第六十八輪（使用者交代）：德蘭 12/11 兒主沒有外借設備，第 1 頁已有人簽名，不列進簽收表，第 1 頁就不會變動。
+    const 簽收表不列 = [129];   // 借用紀錄 id
     const signSortTime = r => timeToFloat(簽收表排序時間[r.id] || r.start_time);
     let 簽收表資料 = [], 簽收表週一 = '';
 
@@ -4148,7 +4150,7 @@
         let box = document.getElementById('signOverlay');
         if (!box) return;
         let sunday = addDaysStr(簽收表週一, 6);
-        let list = 簽收表資料.filter(r => r.borrow_date >= 簽收表週一 && r.borrow_date <= sunday)
+        let list = 簽收表資料.filter(r => r.borrow_date >= 簽收表週一 && r.borrow_date <= sunday && 簽收表不列.indexOf(r.id) < 0)
             .sort((a, b) => String(a.borrow_date).localeCompare(String(b.borrow_date)) || signSortTime(a) - signSortTime(b));
         let label = signWeekLabel(簽收表週一), range = `${signShortDate(簽收表週一)}–${signShortDate(sunday)}`;
         let pages = Math.ceil((list.length + 簽收表最少空白列) / 簽收表每頁列數);
