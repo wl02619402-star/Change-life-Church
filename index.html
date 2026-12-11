@@ -4280,20 +4280,30 @@
         try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
         catch (e) { return false; }
     }
+    // 第七十五輪：Dock App 開新視窗會跳到別的瀏覽器、讀不到 PDF 一直轉圈，改成在 App 裡面直接顯示 PDF 再印
     async function printSignPdfInWindow() {
-        let win = window.open('', '_blank');   // 先在按下去的當下開視窗，才不會被當成彈出視窗擋掉
-        if (win) win.document.write('<p style="font:20px sans-serif;padding:40px">簽收表 PDF 製作中，請稍候…</p>');
-        showLoading('製作 PDF 中...');
+        showLoading('製作 PDF 中...（約 10 秒）');
         try {
             let pdf = await buildSignPdf();
             let url = URL.createObjectURL(pdf.output('blob'));
             hideLoading();
-            if (win) win.location.href = url;
-            else location.href = url;
-            alert('簽收表 PDF 已經打開，按 ⌘P 列印。');
+            let v = document.getElementById('signPdfView');
+            if (v) v.remove();
+            v = document.createElement('div');
+            v.id = 'signPdfView';
+            v.style.cssText = 'position:fixed; inset:0; z-index:3500; display:flex; flex-direction:column; background:#555;';
+            v.innerHTML = `<div style="display:flex; gap:8px; justify-content:center; align-items:center; padding:10px; background:#fff;">
+                <b style="font-size:16px">簽收表 PDF</b>
+                <button type="button" id="signPdfPrint" style="min-height:44px; padding:8px 18px; font:bold 16px sans-serif; background:#1f5c45; color:#fff; border:0; border-radius:8px; cursor:pointer">列印這份 PDF</button>
+                <button type="button" onclick="document.getElementById('signPdfView').remove()" style="min-height:44px; padding:8px 14px; font:bold 15px sans-serif; border:1px solid #999; background:#fff; border-radius:8px; cursor:pointer">關閉</button></div>
+                <iframe id="signPdfFrame" src="${url}" style="flex:1; width:100%; border:0; background:#fff"></iframe>`;
+            document.body.appendChild(v);
+            document.getElementById('signPdfPrint').onclick = () => {
+                try { let w = document.getElementById('signPdfFrame').contentWindow; w.focus(); w.print(); }
+                catch (e) { alert('這裡印不了，請按「關閉」後改按「下載 PDF」，用預覽程式打開再印。'); }
+            };
         } catch (e) {
             hideLoading();
-            if (win) win.close();
             alert('PDF 製作失敗：' + e.message);
         }
     }
