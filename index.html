@@ -4197,6 +4197,9 @@
     function printSignSheet() {
         let box = document.getElementById('signOverlay');
         if (!box) return;
+        // 第七十三輪（使用者回報）：macOS 27 之後，Dock 上的網頁 App 印網頁一律白紙（預覽正常）。
+        //    在 Dock App 裡改成先做好 PDF、用新視窗打開 PDF 再印（印 PDF 走的是另一套程式，不會白紙）。
+        if (isDockApp()) { printSignPdfInWindow(); return; }
         let old = document.getElementById('signPrintFrame');
         if (old) old.remove();
         let f = document.createElement('iframe');
@@ -4271,6 +4274,27 @@
             stage.remove();
             box.id = 'signOverlay';
             window.scrollTo(sx, sy);
+        }
+    }
+    function isDockApp() {
+        try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+        catch (e) { return false; }
+    }
+    async function printSignPdfInWindow() {
+        let win = window.open('', '_blank');   // 先在按下去的當下開視窗，才不會被當成彈出視窗擋掉
+        if (win) win.document.write('<p style="font:20px sans-serif;padding:40px">簽收表 PDF 製作中，請稍候…</p>');
+        showLoading('製作 PDF 中...');
+        try {
+            let pdf = await buildSignPdf();
+            let url = URL.createObjectURL(pdf.output('blob'));
+            hideLoading();
+            if (win) win.location.href = url;
+            else location.href = url;
+            alert('簽收表 PDF 已經打開，按 ⌘P 列印。');
+        } catch (e) {
+            hideLoading();
+            if (win) win.close();
+            alert('PDF 製作失敗：' + e.message);
         }
     }
     async function downloadSignPdf() {
