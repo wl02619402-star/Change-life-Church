@@ -4224,6 +4224,8 @@
             pg.style.zoom = z.toFixed(3);
             pg.style.margin = '0 auto';
         });
+        // 小頁面的高度拉到跟內容一樣高，避免有的列印方式只印小頁面看得到的範圍，後面幾頁變白紙
+        f.style.height = Math.ceil(d.documentElement.scrollHeight + 50) + 'px';
         let go = () => {
             try { f.contentWindow.focus(); f.contentWindow.print(); }
             catch (e) { window.print(); }   // 萬一這個瀏覽器不能從小頁面列印，就照舊印整頁
