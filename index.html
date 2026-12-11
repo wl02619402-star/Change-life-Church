@@ -4220,6 +4220,58 @@
         go();   // 直接在按鈕當下列印，Safari 才不會當成自動跳出的列印而擋掉
     }
 
+    // 第七十輪（使用者回報）：Dock 上的網頁 App 不管怎麼印都是白紙，改用小組自己做 PDF 檔下載，
+    //    再用「預覽程式」打開來印，完全不經過那個 App 的列印功能。
+    function loadScriptOnce(src) {
+        return new Promise((ok, bad) => {
+            if (document.querySelector(`script[src="${src}"]`)) return ok();
+            let el = document.createElement('script');
+            el.src = src; el.onload = () => ok(); el.onerror = () => bad(new Error('載入失敗：' + src));
+            document.head.appendChild(el);
+        });
+    }
+    async function buildSignPdf() {
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js');
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+        let box = document.getElementById('signOverlay');
+        // 複製一份原尺寸的簽收表放在畫面左上角（藏在後面）再拍照，避免捲動位置讓畫面跑掉
+        let stage = document.createElement('div');
+        stage.id = 'signOverlay';   // 沿用簽收表的樣式
+        stage.style.cssText = 'position:absolute; left:0; top:0; overflow:visible; z-index:-1; background:#fff;';
+        stage.innerHTML = `<style>#signOverlay .sign-page { margin: 0; padding: 3mm 0 1mm; }</style><div class="sign-pages" style="zoom:1">${box.querySelector('.sign-pages').innerHTML}</div>`;
+        box.id = 'signOverlayLive';
+        document.body.appendChild(stage);
+        let sx = window.scrollX, sy = window.scrollY;
+        window.scrollTo(0, 0);
+        try {
+            let pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            let pages = [...stage.querySelectorAll('.sign-page')];
+            for (let i = 0; i < pages.length; i++) {
+                let c = await html2canvas(pages[i], { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, foreignObjectRendering: true, scrollX: 0, scrollY: 0 });
+                let w = 281, h = Math.min(194, c.height / c.width * w);
+                if (i) pdf.addPage();
+                pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 8, 8, w, h);
+            }
+            return pdf;
+        } finally {
+            stage.remove();
+            box.id = 'signOverlay';
+            window.scrollTo(sx, sy);
+        }
+    }
+    async function downloadSignPdf() {
+        showLoading('製作 PDF 中...');
+        try {
+            let pdf = await buildSignPdf();
+            pdf.save(`簽收表_${signWeekLabel(簽收表週一)}_${signShortDate(簽收表週一).replace('/', '-')}.pdf`);
+            hideLoading();
+            alert('PDF 已下載到「下載項目」資料夾。\n用「預覽程式」打開，再按 ⌘P 列印。');
+        } catch (e) {
+            hideLoading();
+            alert('PDF 製作失敗：' + e.message + '\n請改用 Safari 或 Chrome 打開網站列印。');
+        }
+    }
+
     async function openSignSheet() {
         if (!requireDb()) return;
         showLoading('整理簽收表中...');
@@ -4239,7 +4291,8 @@
         box.innerHTML = `<div class="sign-bar"><div class="sign-week"></div>
             <button type="button" onclick="shiftSignWeek(-1)">上一週</button>
             <button type="button" onclick="shiftSignWeek(1)">下一週</button>
-            <button type="button" class="go" onclick="printSignSheet()">列印／存成 PDF</button>
+            <button type="button" class="go" onclick="printSignSheet()">列印</button>
+            <button type="button" onclick="downloadSignPdf()">下載 PDF</button>
             <button type="button" onclick="closeSignSheet()">關閉</button></div><div class="sign-pages"></div>`;
         document.body.appendChild(box);
         document.body.classList.add('signing');
