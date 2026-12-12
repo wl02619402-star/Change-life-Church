@@ -790,7 +790,7 @@
             <div class="form-group"><label>🎼 譜架 <span id="editStandNote" style="font-weight:normal; color:var(--ink-2); font-size:13.5px;"></span></label>
                 <select id="editStand">
                     <option value="0">不需要</option><option value="1">1 個</option><option value="2">2 個</option>
-                    <option value="3">3 個</option><option value="4">4 個</option><option value="5">5 個</option><option value="6">6 個</option><option value="7">7 個</option><option value="8">8 個</option>
+                    <option value="3">3 個</option><option value="4">4 個</option><option value="5">5 個</option><option value="6">6 個</option><option value="7">7 個</option>
                 </select>
             </div>
             <div class="form-group" id="editPianoGroup"><label id="editPianoLabel">🎹 鋼琴</label>
@@ -1186,7 +1186,7 @@
     }
 
     const SPEAKER_TOTAL = 4;   // 喇叭總數
-    const STAND_TOTAL = 8;     // 譜架總數（第六十三輪：實際清點是 8 個，原本寫 6）
+    const STAND_TOTAL = 7;     // 譜架總數（第六十三輪：實際清點是 8 個，原本寫 6；2026-12-12 使用者交代改成 7 個）
     // 🎼 譜架的特殊日期（使用者交代，第二十七輪）：
     //    不外借：12/13「聖誕總彩日」一整天譜架都不外借（12/19 第四十九輪改成預留，見下方）。
     //    預留：12/11「校園教會」一整天先預留 2 個，小組只能借剩下的。
@@ -1197,7 +1197,9 @@
     //    第六十三輪：總數改成 8 之後，12/19 照使用者原本的交代維持可借 3 個，所以預留改成 5 個。
     //    第六十六輪（使用者交代）：12/19 小組可借的譜架改成 4 個，預留改成 4 個。
     //    第六十七輪（使用者交代）：12/13「聖誕總彩日」從整天不外借改成小組可借 2 個，預留 6 個。
-    const 譜架預留 = { '2026-12-04': { n: 2, why: '南區校園教會' }, '2026-12-11': { n: 2, why: '校園教會' }, '2026-12-13': { n: 6, why: '聖誕總彩日' }, '2026-12-19': { n: 4, why: '聖誕特會' } };
+    //    2026-12-12：總數改成 7 之後，照第六十三輪的做法維持小組可借的數量（12/13 可借 2 個、12/19 可借 4 個），
+    //    所以 12/13 預留改成 5 個、12/19 預留改成 3 個；校園教會兩天照舊預留 2 個。
+    const 譜架預留 = { '2026-12-04': { n: 2, why: '南區校園教會' }, '2026-12-11': { n: 2, why: '校園教會' }, '2026-12-13': { n: 5, why: '聖誕總彩日' }, '2026-12-19': { n: 3, why: '聖誕特會' } };
     // 這天整天最多可以借出幾個譜架
     function standCapacity(date) {
         date = String(date || '');
@@ -3287,12 +3289,13 @@
     function onInvBoxToggle(el) { invBoxOpen = el.open; }
 
     // ================= 📂 未歸還清單每天可以收合 =================
-    //    預設：今天、或有逾期的那天展開，其他收起來（畫面才不會一長串）。
+    //    預設：每一天都先收起來（2026-12-12 使用者交代；原本今天、或有逾期的那天會自動展開）。
+    //    收起來時標題列還是看得到逾期、喇叭待分配等提醒。
     //    管理員自己點開／收起後會記住（dayFoldState），按任何按鈕重新整理清單時不會又跳回去。
     let dayFoldState = {};
     function dayFoldOpen(date, list) {
         if (date in dayFoldState) return dayFoldState[date];
-        return String(date) === todayStr() || list.some(isOverdue);
+        return false;
     }
     // 收起來時標題列也看得到重點：幾組、逾期、喇叭待分配、備註未登記
     function dayFoldBadges(list) {
