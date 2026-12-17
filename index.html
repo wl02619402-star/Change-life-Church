@@ -4204,7 +4204,7 @@
         if (!box) return;
         // 第七十三輪（使用者回報）：macOS 27 之後，Dock 上的網頁 App 印網頁一律白紙（預覽正常）。
         //    在 Dock App 裡改成先做好 PDF、用新視窗打開 PDF 再印（印 PDF 走的是另一套程式，不會白紙）。
-        if (isDockApp()) { printSignPdfInWindow(); return; }
+        // 第八十輪：不再改成 PDF（使用者不要）；Dock 改用 Chrome 視窗開，直接印網頁
         let old = document.getElementById('signPrintFrame');
         if (old) old.remove();
         let f = document.createElement('iframe');
@@ -4332,7 +4332,7 @@
         box.innerHTML = `<div class="sign-bar"><div class="sign-week"></div>
             <button type="button" onclick="shiftSignWeek(-1)">上一週</button>
             <button type="button" onclick="shiftSignWeek(1)">下一週</button>
-            <button type="button" class="go" onclick="window.print()">列印／存成 PDF</button>   <!-- 第七十九輪：使用者要求改回原本的列印方式試試看 -->
+            <button type="button" class="go" onclick="printSignSheet()">列印</button>
             <button type="button" onclick="downloadSignPdf()">下載 PDF</button>
             <button type="button" onclick="closeSignSheet()">關閉</button></div><div class="sign-pages"></div>`;
         document.body.appendChild(box);
