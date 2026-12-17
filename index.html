@@ -4332,7 +4332,7 @@
         box.innerHTML = `<div class="sign-bar"><div class="sign-week"></div>
             <button type="button" onclick="shiftSignWeek(-1)">上一週</button>
             <button type="button" onclick="shiftSignWeek(1)">下一週</button>
-            <button type="button" class="go" onclick="printSignSheet()">列印</button>
+            <button type="button" class="go" onclick="window.print()">列印／存成 PDF</button>   <!-- 第七十九輪：使用者要求改回原本的列印方式試試看 -->
             <button type="button" onclick="downloadSignPdf()">下載 PDF</button>
             <button type="button" onclick="closeSignSheet()">關閉</button></div><div class="sign-pages"></div>`;
         document.body.appendChild(box);
